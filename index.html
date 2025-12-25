@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAM Counter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            min-width: 350px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            letter-spacing: 3px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+        }
+
+        .date-display {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 15px;
+            color: white;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+
+        .counter-display {
+            font-size: 5em;
+            font-weight: bold;
+            color: #333;
+            margin: 30px 0;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .increment {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .increment:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        .decrement {
+            background: #f44336;
+            color: white;
+        }
+
+        .decrement:hover {
+            background: #da190b;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(244, 67, 54, 0.4);
+        }
+
+        .reset {
+            background: #667eea;
+            color: white;
+            width: 100%;
+        }
+
+        .reset:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .action-buttons button {
+            flex: 1;
+            padding: 10px;
+            font-size: 0.9em;
+        }
+
+        .history-section {
+            margin-top: 30px;
+            text-align: left;
+        }
+
+        .history-title {
+            color: #667eea;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .table-container {
+            max-height: 300px;
+            overflow-y: auto;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        thead {
+            position: sticky;
+            top: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            z-index: 10;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .no-history {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+            font-style: italic;
+        }
+
+        .delete-btn {
+            background: #f44336;
+            color: white;
+            padding: 5px 12px;
+            font-size: 0.8em;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .delete-btn:hover {
+            background: #da190b;
+            transform: scale(1.05);
+        }
+
+        .clear-history-btn {
+            background: #ff9800;
+            margin-top: 10px;
+            padding: 10px;
+            font-size: 0.9em;
+        }
+
+        .clear-history-btn:hover {
+            background: #fb8c00;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>राम</h1>
+        <p class="subtitle">राम रामेति रामेति
+रमे रामे मनोरमे ।
+सहस्रनाम तत्तुल्यं
+रामनाम वरानने ॥</p>
+        
+        <div class="date-display" id="dateDisplay"></div>
+        
+        <div class="stats-container">
+            <div class="stat-box">
+                <div class="stat-label">Today's Count</div>
+                <div class="stat-value" id="dailyCount">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Total Count</div>
+                <div class="stat-value" id="totalCount">0</div>
+            </div>
+        </div>
+
+        <div class="counter-display" id="counterDisplay">0</div>
+        
+        <div class="buttons">
+            <button class="decrement" onclick="decrementCounter()">−</button>
+            <button class="increment" onclick="incrementCounter()">+</button>
+        </div>
+        
+        <button class="reset" onclick="resetCounter()">Reset Current</button>
+        
+        <div class="action-buttons">
+            <button class="reset" onclick="resetDaily()">Reset Daily</button>
+            <button class="reset" onclick="resetAll()">Reset All</button>
+        </div>
+
+        <div class="history-section">
+            <div class="history-title">📊 Daily History</div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Day</th>
+                            <th>Count</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody">
+                        <tr>
+                            <td colspan="4" class="no-history">No history yet. Start counting!</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <button class="reset clear-history-btn" onclick="clearHistory()">Clear History</button>
+        </div>
+    </div>
+
+    <script>
+        let count = 0;
+        let dailyCount = 0;
+        let totalCount = 0;
+        let currentDate = '';
+        let history = [];
+
+        function getTodayDate() {
+            const today = new Date();
+            return today.toISOString().split('T')[0];
+        }
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            return date.toLocaleDateString('en-US', options);
+        }
+
+        function getDayName(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', { weekday: 'long' });
+        }
+
+        function getShortDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function loadData() {
+            const today = getTodayDate();
+
+            if (currentDate !== today) {
+                if (currentDate && dailyCount !== 0) {
+                    saveToHistory(currentDate, dailyCount);
+                }
+                dailyCount = 0;
+                currentDate = today;
+                count = 0;
+            }
+
+            if (!currentDate) {
+                currentDate = today;
+            }
+
+            updateDisplay();
+            renderHistory();
+        }
+
+        function saveToHistory(date, countValue) {
+            const existingIndex = history.findIndex(h => h.date === date);
+            
+            if (existingIndex !== -1) {
+                history[existingIndex].count = countValue;
+            } else {
+                history.push({
+                    date: date,
+                    count: countValue
+                });
+            }
+            
+            history.sort((a, b) => new Date(b.date) - new Date(a.date));
+        }
+
+        function saveData() {
+            if (dailyCount !== 0) {
+                saveToHistory(currentDate, dailyCount);
+            }
+        }
+
+        function updateDisplay() {
+            document.getElementById('counterDisplay').textContent = count;
+            document.getElementById('dailyCount').textContent = dailyCount;
+            document.getElementById('totalCount').textContent = totalCount;
+            document.getElementById('dateDisplay').textContent = formatDate(currentDate);
+            saveData();
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const tbody = document.getElementById('historyTableBody');
+            
+            if (history.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="no-history">No history yet. Start counting!</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = history.map((entry, index) => `
+                <tr>
+                    <td>${getShortDate(entry.date)}</td>
+                    <td>${getDayName(entry.date)}</td>
+                    <td><strong>${entry.count}</strong></td>
+                    <td><button class="delete-btn" onclick="deleteHistoryEntry(${index})">Delete</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteHistoryEntry(index) {
+            history.splice(index, 1);
+            renderHistory();
+        }
+
+        function clearHistory() {
+            if (confirm('Are you sure you want to clear all history?')) {
+                history = [];
+                renderHistory();
+            }
+        }
+
+        function incrementCounter() {
+            count++;
+            dailyCount++;
+            totalCount++;
+            updateDisplay();
+        }
+
+        function decrementCounter() {
+            count--;
+            dailyCount--;
+            totalCount--;
+            updateDisplay();
+        }
+
+        function resetCounter() {
+            count = 0;
+            updateDisplay();
+        }
+
+        function resetDaily() {
+            count = 0;
+            dailyCount = 0;
+            updateDisplay();
+        }
+
+        function resetAll() {
+            if (confirm('Are you sure you want to reset all counts? This will not clear history.')) {
+                count = 0;
+                dailyCount = 0;
+                totalCount = 0;
+                updateDisplay();
+            }
+        }
+
+        loadData();
+    </script>
+</body>
+</html>
